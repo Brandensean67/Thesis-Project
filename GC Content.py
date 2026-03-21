@@ -1,6 +1,6 @@
 import matplotlib
+matplotlib.use('TkAgg')
 
-matplotlib.use('TkAgg')  # Fix for PyCharm backend issues
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -10,28 +10,39 @@ excel_file = "Generative AI Results (Test).xlsx"
 # Load Excel file
 xls = pd.ExcelFile(excel_file)
 
-# Use first 5 sheets (adjust if needed)
+# Use first 5 sheets
 sheets = xls.sheet_names[:5]
 
-# Create subplots (1 row, 5 columns)
-fig, axes = plt.subplots(1, len(sheets), figsize=(5 * len(sheets), 6), sharey=True)
+# Store data and labels
+data = []
+labels = []
 
-# Loop through sheets and create violin plots
-for ax, sheet in zip(axes, sheets):
+# Loop through sheets and collect data
+for sheet in sheets:
     df = pd.read_excel(xls, sheet_name=sheet)
 
-    # Ensure there is at least column M
     if df.shape[1] >= 13:
-        col_m = pd.to_numeric(df.iloc[:, 12], errors='coerce').dropna()  # Column M
-        ax.violinplot(col_m, showmeans=True)
-        ax.set_title(sheet)
-        ax.set_xticks([1])
-        ax.set_xticklabels(['GC Percentage'])
-    else:
-        ax.set_visible(False)  # Hide subplot if column M is missing
+        col_m = pd.to_numeric(df.iloc[:, 12], errors='coerce').dropna()
 
-# Shared y-axis label
-fig.supylabel("")
+        if len(col_m) > 0:
+            data.append(col_m)
+            labels.append(sheet)
+        else:
+            print(f"{sheet}: No valid data in column M")
+    else:
+        print(f"{sheet}: Column M missing")
+
+# Create single violin plot
+plt.figure(figsize=(10, 6))
+
+plt.violinplot(data, showmeans=True)
+
+# Set x-axis labels to sheet names
+plt.xticks(range(1, len(labels) + 1), labels, rotation=45)
+
+# Labels
+plt.ylabel("GC Percentage")
+plt.xlabel("Generative AI Used")
 
 plt.tight_layout()
 plt.show()
