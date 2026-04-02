@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 import matplotlib
 matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
@@ -29,17 +30,56 @@ for sheet in sheets:
     else:
         print(f"{sheet}: No valid data in column D")
 
-# Create single boxplot
+# -------------------------
+# PRINT FIVE-NUMBER SUMMARY
+# -------------------------
+print("\nFive-number summary (per sheet):\n")
+
+for label, dataset in zip(labels, data):
+    min_val = np.min(dataset)
+    q1 = np.percentile(dataset, 25)
+    median = np.median(dataset)
+    q3 = np.percentile(dataset, 75)
+    max_val = np.max(dataset)
+
+    print(f"{label}:")
+    print(f"  Min     = {min_val:.2f}")
+    print(f"  Q1      = {q1:.2f}")
+    print(f"  Median  = {median:.2f}")
+    print(f"  Q3      = {q3:.2f}")
+    print(f"  Max     = {max_val:.2f}")
+    print()
+
+# -------------------------
+# CREATE BOXPLOT
+# -------------------------
 plt.figure(figsize=(10, 6))
 
-plt.boxplot(data)
+box = plt.boxplot(
+    data,
+    patch_artist=True,
+    showmeans=False  # ensure no mean markers
+)
 
-# X-axis labels = sheet names
-plt.xticks(range(1, len(labels) + 1), labels, rotation=45)
+# Apply grayscale colors (your preferred palette)
+colors = ['#f7f7f7', '#cccccc', '#969696', '#525252', '#bdbdbd']
+for patch, color in zip(box['boxes'], colors):
+    patch.set_facecolor(color)
 
-# Labels
+# Axis labels and ticks
+plt.xticks(range(1, len(data) + 1), labels, rotation=45)
 plt.ylabel("Sequence Length (Bp)")
 plt.xlabel("Generative AI Used")
+
+# -------------------------
+# ADD n= datapoints
+# -------------------------
+for i, dataset in enumerate(data):
+    n = len(dataset)
+    # place text slightly above the top whisker
+    top = max(dataset)
+    plt.text(i + 1, top + (0.05 * top), f"n={n}",
+             ha='center', va='bottom', fontsize=9, fontweight='bold')
 
 plt.tight_layout()
 plt.show()
