@@ -85,7 +85,7 @@ for i, data in enumerate(all_data):
 ax.set_xticks(positions)
 ax.set_xticklabels(custom_labels, rotation=30)
 ax.set_ylabel("Protein Sequences Produced")
-ax.set_xlabel("Generative AI / Program Used")
+ax.set_xlabel("Program Name")
 
 plt.tight_layout()
 plt.show()
