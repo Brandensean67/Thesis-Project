@@ -11,14 +11,16 @@ excel_files = [
     "Gemini_grouped_orfs.xlsx",
     "Meta_grouped_orfs.xlsx",
     "SMS_grouped_orfs.xlsx",
-    'ChatGPT-24_grouped_orfs.xlsx'
+    "ChatGPT-24_grouped_orfs.xlsx"
 ]
+
+# Labels for plot
+custom_labels = ["Claude", "Gemini", "Meta", "SMS", "ChatGPT-24"]
 
 # Store results
 all_data = []
-labels = []
-custom_labels = ["Claude", "Gemini", "Meta", "SMS", "ChatGPT-24"]
 
+# --- Load data ---
 for file in excel_files:
     xls = pd.ExcelFile(file)
     file_counts = []
@@ -39,39 +41,47 @@ for file in excel_files:
 
     if file_counts:
         all_data.append(file_counts)
-        labels.append(os.path.basename(file))
 
-# --- Create ONE plot with only violins ---
+# --- Create violin plot ---
 fig, ax = plt.subplots(figsize=(10, 6))
-
 positions = np.arange(1, len(all_data) + 1)
 
 parts = ax.violinplot(
     all_data,
     positions=positions,
     widths=0.7,
-    showmeans=True,     # optional
-    showmedians=False,   # optional
-    showextrema=True    # shows min/max lines
+    showmeans=False,
+    showmedians=True,   # ✅ THIS adds the median line
+    showextrema=True
 )
 
-# Style violins (optional)
+# Style violins
 for pc in parts['bodies']:
     pc.set_alpha(0.7)
 
-# --- Add min / median / max text annotations ---
+# Optional: make median lines more visible
+if 'cmedians' in parts:
+    parts['cmedians'].set_linewidth(2)
+
+# --- Print descriptive statistics ---
+print("\nDescriptive Statistics:\n" + "-"*40)
+
 for i, data in enumerate(all_data):
     min_val = np.min(data)
-    mean_val = round(np.mean(data))
+    q1 = np.percentile(data, 25)
+    median = np.median(data)
+    q3 = np.percentile(data, 75)
     max_val = np.max(data)
 
-    x = positions[i]
+    print(f"{custom_labels[i]}:")
+    print(f"  Min    = {min_val}")
+    print(f"  Q1     = {round(q1, 2)}")
+    print(f"  Median = {round(median, 2)}")
+    print(f"  Q3     = {round(q3, 2)}")
+    print(f"  Max    = {max_val}")
+    print("-"*40)
 
-    ax.text(x, min_val, f"{min_val}", ha='center', va='top', fontsize=8)
-    ax.text(x, mean_val, f"{mean_val}", ha='center', va='bottom', fontsize=8)
-    ax.text(x, max_val, f"{max_val}", ha='center', va='bottom', fontsize=8)
-
-# Labels and formatting
+# --- Labels and formatting ---
 ax.set_xticks(positions)
 ax.set_xticklabels(custom_labels, rotation=30)
 ax.set_ylabel("Protein Sequences Produced")
