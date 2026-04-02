@@ -21,7 +21,6 @@ box_labels = ['A', 'T', 'G', 'C']
 fig, axes = plt.subplots(2, 3, figsize=(15, 10), sharey=True)
 axes = axes.flatten()
 
-# Plot each sheet
 for i, (ax, sheet) in enumerate(zip(axes, sheets)):
     df = pd.read_excel(xls, sheet_name=sheet)
 
@@ -31,6 +30,10 @@ for i, (ax, sheet) in enumerate(zip(axes, sheets)):
         numeric_data = []
         valid_labels = []
 
+        # Rows that have at least one valid number
+        rows_with_data_mask = cols.apply(lambda row: row.apply(pd.to_numeric, errors='coerce').notna().any(), axis=1)
+        n_rows_with_data = rows_with_data_mask.sum()
+
         for col, label in zip(cols.columns, box_labels):
             data = pd.to_numeric(cols[col], errors='coerce').dropna()
             if len(data) > 0:
@@ -38,22 +41,30 @@ for i, (ax, sheet) in enumerate(zip(axes, sheets)):
                 valid_labels.append(label)
 
         if numeric_data:
+            # Boxplot
             ax.boxplot(numeric_data)
             ax.set_xticklabels(valid_labels)
 
-            # 🔹 Add min / median / max at correct positions
-            for j, data in enumerate(numeric_data):
-                x_pos = j + 1
+            # Print summary statistics
+            print(f"\nSheet: {sheet}")
+            for label, data in zip(valid_labels, numeric_data):
+                q1 = np.percentile(data, 25)
+                median = np.median(data)
+                q3 = np.percentile(data, 75)
+                minimum = np.min(data)
+                maximum = np.max(data)
+                n_points = len(data)
+                print(f"{label}: Min={minimum:.2f}, Q1={q1:.2f}, Median={median:.2f}, Q3={q3:.2f}, Max={maximum:.2f}, n={n_points}")
 
-                min_val = np.min(data)
-                median_val = np.median(data)
-                max_val = np.max(data)
+            # Ensure space below x-axis
+            y_min = min([np.min(d) for d in numeric_data])
+            y_max = max([np.max(d) for d in numeric_data])
+            buffer = 0.1 * (y_max - y_min)
+            ax.set_ylim(y_min - 2*buffer, y_max + buffer)
 
-                offset = 0.25
-
-                ax.text(x_pos + offset, min_val, f"{min_val:.2f}", fontsize=8, va='center')
-                ax.text(x_pos + offset, median_val, f"{median_val:.2f}", fontsize=8, va='center')
-                ax.text(x_pos + offset, max_val, f"{max_val:.2f}", fontsize=8, va='center')
+            # Place n= at bottom center of subplot
+            ax.text(0.5*(len(numeric_data)+1), y_min - buffer, f"n={n_rows_with_data}",
+                    fontsize=10, ha='center', va='top', fontweight='bold')
 
         ax.set_title(sheet)
         ax.grid(True, linestyle='--', alpha=0.6)
@@ -64,13 +75,13 @@ for i, (ax, sheet) in enumerate(zip(axes, sheets)):
 for j in range(len(sheets), len(axes)):
     axes[j].set_visible(False)
 
-# Shared Y label (moved left)
+# Shared Y label
 fig.supylabel("ATGC Percentage", x=0.01)
 
-# Tight layout first
+# Tight layout
 plt.tight_layout()
 
-# 🔹 Center bottom row (ONLY if 5 plots)
+# Center bottom row (ONLY if 5 plots)
 if len(sheets) == 5:
     top_pos = axes[0].get_position()
     width = top_pos.width
@@ -80,5 +91,4 @@ if len(sheets) == 5:
     axes[3].set_position([0.25 - width/2, y_pos, width, height])
     axes[4].set_position([0.75 - width/2, y_pos, width, height])
 
-# Show plot
 plt.show()
