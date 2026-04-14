@@ -44,7 +44,7 @@ for pc in parts['bodies']:
 # Set x-axis labels
 plt.xticks(range(1, len(labels) + 1), labels, rotation=45, ha='right')
 plt.ylabel("GC Percentage")
-plt.xlabel("Generative AI Used")
+plt.xlabel("Program Name")
 
 # Add n= for each violin above the plot
 for i, col in enumerate(data):

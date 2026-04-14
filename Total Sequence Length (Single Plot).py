@@ -5,7 +5,7 @@ matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
 
 # Path to Excel file
-excel_file = "Generative AI Results.xlsx"
+excel_file = "Generative AI Results (Test).xlsx"
 
 # Load Excel file
 xls = pd.ExcelFile(excel_file)
@@ -69,7 +69,7 @@ for patch, color in zip(box['boxes'], colors):
 # Axis labels and ticks
 plt.xticks(range(1, len(data) + 1), labels, rotation=45)
 plt.ylabel("Sequence Length (Bp)")
-plt.xlabel("Generative AI Used")
+plt.xlabel("Program Name")
 
 # -------------------------
 # ADD n= datapoints

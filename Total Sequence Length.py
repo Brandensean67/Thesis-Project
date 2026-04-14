@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Path to Excel file
-excel_file = "Generative AI Results.xlsx"
+excel_file = "Generative AI Results (Test).xlsx"
 
 # Load Excel file
 xls = pd.ExcelFile(excel_file)
