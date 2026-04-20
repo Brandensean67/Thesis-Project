@@ -1,8 +1,8 @@
 from Bio import SeqIO
 import pandas as pd
 
-input_fasta = "Claude_Sequences.fasta"
-output_excel = "Claude_grouped_orfs.xlsx"
+input_fasta = "SMS_Sequences.fasta"
+output_excel = "SMS_grouped_orfs.xlsx"
 
 genetic_code = {
     'TTT':'F','TTC':'F','TTA':'L','TTG':'L',
