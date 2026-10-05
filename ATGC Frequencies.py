@@ -53,8 +53,16 @@ for i, (ax, sheet) in enumerate(zip(axes, sheets)):
                 q3 = np.percentile(data, 75)
                 minimum = np.min(data)
                 maximum = np.max(data)
+                mean = np.mean(data)
+                std_dev = np.std(data, ddof=1)
                 n_points = len(data)
-                print(f"{label}: Min={minimum:.2f}, Q1={q1:.2f}, Median={median:.2f}, Q3={q3:.2f}, Max={maximum:.2f}, n={n_points}")
+
+                print(
+                    f"{label}: "
+                    f"Min={minimum:.2f}, Q1={q1:.2f}, Median={median:.2f}, "
+                    f"Q3={q3:.2f}, Max={maximum:.2f}, "
+                    f"Mean={mean:.2f}, SD={std_dev:.2f}, n={n_points}"
+                )
 
             # Ensure space below x-axis
             y_min = min([np.min(d) for d in numeric_data])
@@ -71,7 +79,7 @@ for i, (ax, sheet) in enumerate(zip(axes, sheets)):
     else:
         ax.set_visible(False)
 
-# Hide unused subplot (6th position)
+# Hide unused subplot
 for j in range(len(sheets), len(axes)):
     axes[j].set_visible(False)
 
@@ -81,7 +89,7 @@ fig.supylabel("ATGC Percentage", x=0.01)
 # Tight layout
 plt.tight_layout()
 
-# Center bottom row (ONLY if 5 plots)
+# Center bottom row
 if len(sheets) == 5:
     top_pos = axes[0].get_position()
     width = top_pos.width

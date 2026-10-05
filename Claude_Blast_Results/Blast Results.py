@@ -1,8 +1,8 @@
 import pandas as pd
 import os
 
-# List your Excel files here
-excel_files = [
+# List your files
+files = [
     "Claude Trial #3 Alignment Descriptions.xlsx",
     "Claude Trial #4 Alignment Descriptions.xlsx",
     "Claude Trial #8 Alignment Descriptions.xlsx",
@@ -16,26 +16,44 @@ excel_files = [
 all_F = []
 all_G = []
 
-for file in excel_files:
+for file in files:
     try:
-        df = pd.read_excel(file)
+        # Choose reader based on file type
+        if file.endswith(".csv"):
+            df = pd.read_csv(file)
+        elif file.endswith(".xlsx"):
+            df = pd.read_excel(file)
+        else:
+            print(f"Skipping unsupported file: {file}")
+            continue
 
         # Select columns F and G, skip first row
         data = df.iloc[1:, [5, 6]]
 
-        # Append values (drop NaNs just in case)
-        all_F.extend(data.iloc[:, 0].dropna().tolist())
-        all_G.extend(data.iloc[:, 1].dropna().tolist())
+        # Convert to numeric (VERY important if Excel has strings)
+        col_F = pd.to_numeric(data.iloc[:, 0], errors='coerce')
+        col_G = pd.to_numeric(data.iloc[:, 1], errors='coerce')
+
+        # Append cleaned values
+        all_F.extend(col_F.dropna().tolist())
+        all_G.extend(col_G.dropna().tolist())
 
     except Exception as e:
         print(f"Error processing {file}: {e}")
 
-# Convert to Series and compute overall averages
-avg_F = pd.Series(all_F).mean()
-avg_G = pd.Series(all_G).mean()
+# Convert to Series
+series_F = pd.Series(all_F)
+series_G = pd.Series(all_G)
+
+# Compute statistics
+avg_F = series_F.mean()
+std_F = series_F.std()
+
+avg_G = series_G.mean()
+std_G = series_G.std()
 
 # Print results
-print(f"File: {file}")
-print(f"  Average E-Value: {avg_F}")
-print(f"  Average Percent Identity: {avg_G}")
+print("Combined Results Across All Files")
+print(f"  Average E-Value: {avg_F} ± {std_F}")
+print(f"  Average Percent Identity: {avg_G} ± {std_G}")
 print("-" * 40)

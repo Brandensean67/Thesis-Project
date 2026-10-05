@@ -30,9 +30,7 @@ for sheet in sheets:
     else:
         print(f"{sheet}: No valid data in column D")
 
-# -------------------------
-# PRINT FIVE-NUMBER SUMMARY
-# -------------------------
+# SUMMARY
 print("\nFive-number summary (per sheet):\n")
 
 for label, dataset in zip(labels, data):
@@ -41,6 +39,8 @@ for label, dataset in zip(labels, data):
     median = np.median(dataset)
     q3 = np.percentile(dataset, 75)
     max_val = np.max(dataset)
+    mean = np.mean(dataset)
+    stddev = np.std(dataset)
 
     print(f"{label}:")
     print(f"  Min     = {min_val:.2f}")
@@ -48,20 +48,20 @@ for label, dataset in zip(labels, data):
     print(f"  Median  = {median:.2f}")
     print(f"  Q3      = {q3:.2f}")
     print(f"  Max     = {max_val:.2f}")
+    print(f"  Mean     = {mean:.2f}")
+    print(f"  Stddev = {stddev:.2f}")
     print()
 
-# -------------------------
 # CREATE BOXPLOT
-# -------------------------
 plt.figure(figsize=(10, 6))
 
 box = plt.boxplot(
     data,
     patch_artist=True,
-    showmeans=False  # ensure no mean markers
+    showmeans=False
 )
 
-# Apply grayscale colors (your preferred palette)
+# Apply grayscale colors
 colors = ['#f7f7f7', '#cccccc', '#969696', '#525252', '#bdbdbd']
 for patch, color in zip(box['boxes'], colors):
     patch.set_facecolor(color)
@@ -71,12 +71,9 @@ plt.xticks(range(1, len(data) + 1), labels, rotation=45)
 plt.ylabel("Sequence Length (Bp)")
 plt.xlabel("Program Name")
 
-# -------------------------
 # ADD n= datapoints
-# -------------------------
 for i, dataset in enumerate(data):
     n = len(dataset)
-    # place text slightly above the top whisker
     top = max(dataset)
     plt.text(i + 1, top + (0.05 * top), f"n={n}",
              ha='center', va='bottom', fontsize=9, fontweight='bold')

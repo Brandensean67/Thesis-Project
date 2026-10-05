@@ -32,12 +32,19 @@ for file in csv_files:
     except Exception as e:
         print(f"Error processing {file}: {e}")
 
-# Convert to Series and compute overall averages
-avg_F = pd.Series(all_F).mean()
-avg_G = pd.Series(all_G).mean()
+# Convert to Series
+series_F = pd.Series(all_F)
+series_G = pd.Series(all_G)
+
+# Compute statistics
+avg_F = series_F.mean()
+std_F = series_F.std()
+
+avg_G = series_G.mean()
+std_G = series_G.std()
 
 # Print results
-print(f"File: {file}")
-print(f"  Average E-Value: {avg_F}")
-print(f"  Average Percent Identity: {avg_G}")
+print("Combined Results Across All Files")
+print(f"  Average E-Value: {avg_F} ± {std_F}")
+print(f"  Average Percent Identity: {avg_G} ± {std_G}")
 print("-" * 40)

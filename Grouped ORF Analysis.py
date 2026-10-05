@@ -51,7 +51,7 @@ parts = ax.violinplot(
     positions=positions,
     widths=0.7,
     showmeans=False,
-    showmedians=True,   # ✅ THIS adds the median line
+    showmedians=True,
     showextrema=True
 )
 

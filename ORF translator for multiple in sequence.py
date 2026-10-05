@@ -68,7 +68,6 @@ for record in SeqIO.parse(input_fasta, "fasta"):
 # Write to Excel with separate sheets
 with pd.ExcelWriter(output_excel, engine="openpyxl") as writer:
     for seq_id, df in grouped_orfs.items():
-        # Excel sheet names max length = 31 characters
         sheet_name = seq_id[:31]
         df.to_excel(writer, sheet_name=sheet_name, index=False)
 

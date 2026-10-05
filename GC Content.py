@@ -36,7 +36,7 @@ plt.figure(figsize=(10, 6))
 
 parts = plt.violinplot(data, showmeans=False, showmedians=True)
 
-# Optional: set violin colors
+# set violin colors
 for pc in parts['bodies']:
     pc.set_facecolor('#82c4ff')  # Light blue fill
     pc.set_alpha(0.6)
@@ -50,7 +50,7 @@ plt.xlabel("Program Name")
 for i, col in enumerate(data):
     plt.text(i + 1, col.max() + 0.01, f"n={len(col)}", ha='center')
 
-# --- Print descriptive statistics: Min, Q1, Median, Q3, Max ---
+# Print descriptive statistics
 print("\nDescriptive Statistics (GC Percentage):\n")
 for sheet_name, col in zip(labels, data):
     print(f"Sheet: {sheet_name}")
