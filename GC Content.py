@@ -1,5 +1,5 @@
 import matplotlib
-matplotlib.use('TkAgg')  # Fix for PyCharm or Tk backend issues
+matplotlib.use('TkAgg')
 
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -43,7 +43,7 @@ for pc in parts['bodies']:
 
 # Set x-axis labels
 plt.xticks(range(1, len(labels) + 1), labels, rotation=45, ha='right')
-plt.ylabel("GC Percentage")
+plt.ylabel("GC Content Ratio")
 plt.xlabel("Program Name")
 
 # Add n= for each violin above the plot
