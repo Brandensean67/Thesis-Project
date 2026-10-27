@@ -84,7 +84,7 @@ for i, data in enumerate(all_data):
 # --- Labels and formatting ---
 ax.set_xticks(positions)
 ax.set_xticklabels(custom_labels, rotation=30)
-ax.set_ylabel("Protein Sequences Produced")
+ax.set_ylabel("Amino Acid Sequences Produced")
 ax.set_xlabel("Program Name")
 
 plt.tight_layout()
